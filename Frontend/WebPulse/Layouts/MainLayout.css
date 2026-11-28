@@ -1,0 +1,11 @@
+.MainLayout {
+    display: flex;
+    min-height: 100vh;
+    background-color: #0b1120;
+}
+
+.MainContent {
+    flex: 1;
+    padding: 30px;
+    color: white;
+}

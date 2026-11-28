@@ -1,0 +1,46 @@
+.Buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+
+}
+.Container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 250px;
+    background-color: #111827;
+    padding: 15px 10px;
+    box-sizing: border-box;
+}
+.Each{
+    width: 95%;
+    padding: 12px;
+    border: none;
+    background-color: transparent;
+    color: #ffffff;
+    text-align: left;
+    font-size: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.Each:hover{
+    background-color: #ffffff;
+    color: rgb(14, 14, 14);
+
+}
+.Each.selected {
+    background-color: #2563eb;
+    color: white;
+}
+.Brand {
+    color: white;
+    padding: 10px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #374151;
+}
