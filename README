@@ -1,1 +1,37 @@
-tools - react
+# PulseOps
+
+PulseOps is a website and API monitoring platform. It is being built incrementally with React/Vite, Spring Boot, and MySQL.
+
+## Current milestone: frontend foundation
+
+The React application has a responsive, static monitoring dashboard based on the supplied design reference. It uses local sample data only; no API contract or database schema has been introduced yet.
+
+### Structure
+
+- `Frontend/WebPulse`: Vite + React application.
+- `Components/Sidebar`: navigation shell.
+- `Components/Dashboard`: overview metrics, uptime visualization, and monitored-site list.
+- `Backend`: reserved for the Spring Boot service; it currently contains no implementation.
+
+### Run the frontend
+
+```powershell
+cd Frontend/WebPulse
+npm run dev
+```
+
+Use `npm run lint` for static checks and `npm run build` for a production build.
+
+## Planned delivery order
+
+1. Frontend foundation — current milestone.
+2. Backend foundation — Spring Boot project, health endpoint, and API shape.
+3. Database — MySQL schema and migrations.
+4. Monitoring engine.
+5. Incident management.
+6. Dashboard integration.
+7. Testing and deployment.
+
+## Decision
+
+The dashboard intentionally owns sample display data during the frontend foundation. This keeps UI work independent of backend and database decisions; the later integration milestone will replace the local data with an API client.
