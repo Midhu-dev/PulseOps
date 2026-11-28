@@ -1,14 +1,12 @@
-import Sidebar from '../components/Sidebar/Sidebar'
+import Sidebar from '../Components/Sidebar/Sidebar'
 import './MainLayout.css'
-
+import Dashboard from '../Components/Dashboard/Dashboard.jsx'
+ 
 function MainLayout() {
     return (
         <div className="MainLayout">
             <Sidebar />
-
-            <div className="MainContent">
-                <h1>Welcome to PulseOps</h1>
-            </div>
+            <Dashboard />
         </div>
     )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-
+import './Sidebar.css'
 import {
     LayoutDashboard,
     Activity,
