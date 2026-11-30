@@ -1,35 +1,46 @@
 package PulseOps;
 
-public class Monitor{
-    private String name;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import org.hibernate.validator.constraints.URL;
+
+@Entity
+public class Monitor {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false,length = 500)
+    @NotBlank
+    @Pattern(regexp = "^https?://.+",message = "Invalid url")
     private String url;
-    public Monitor() {
+    @Column(nullable = false,length = 100)
+    @NotBlank
+    private String name;
+
+    public Monitor(){
+
     }
-    Monitor(String name,String url){
+    public Monitor(String name,String url){
         setName(name);
         setUrl(url);
+
     }
-    public String getName(){
+
+    public void setUrl(String url) {
+        this.url = url;
+
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
         return name;
     }
 
     public String getUrl() {
         return url;
-    }
-
-    public void setName(String name) {
-        if(name.trim().isBlank()){
-            throw new IllegalArgumentException("Invalid name");
-        }
-        this.name = name;
-    }
-
-    public void setUrl(String url){
-        if(!url.isEmpty() && (url.startsWith("http://") || url.startsWith("https://")))
-            this.url = url;
-        else
-        throw new IllegalArgumentException("Invalid url");
-
-
     }
 }
