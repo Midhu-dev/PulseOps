@@ -14,14 +14,17 @@ public class MonitorService {
     private final MonitorRepository monitorRepository;
 
     public MonitorService(MonitorRepository monitorRepository){
+
         this.monitorRepository = monitorRepository;
     }
 
     public void insert(Monitor monitor) {
+
         monitorRepository.save(monitor);
     }
 
     public List<Monitor> display(){
+
         return monitorRepository.findAll();
     }
     public void update(Long id,Monitor changes){
