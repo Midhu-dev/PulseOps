@@ -43,4 +43,5 @@ public class Monitor {
     public String getUrl() {
         return url;
     }
+    public Long getId(){return id;}
 }

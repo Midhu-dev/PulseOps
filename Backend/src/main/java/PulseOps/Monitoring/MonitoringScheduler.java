@@ -2,6 +2,7 @@
 
     import PulseOps.Monitor;
     import PulseOps.repository.MonitorRepository;
+    import PulseOps.repository.MonitorResultRepo;
     import org.springframework.scheduling.annotation.Scheduled;
     import org.springframework.stereotype.Component;
 
@@ -17,12 +18,19 @@
     public class MonitoringScheduler {
     private final HttpClient httpClient;
     private final MonitorRepository monitorRepository;
-    public MonitoringScheduler(MonitorRepository monitorRepository){
+    private final MonitorResultRepo monitoringResultRepository;
+    public MonitoringScheduler(
+            MonitorRepository monitorRepository,
+            MonitorResultRepo monitoringResultRepository){
+
     this.monitorRepository = monitorRepository;
     this.httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
+    this.monitoringResultRepository = monitoringResultRepository;
     }
+
+
     @Scheduled(fixedRate = 60000)
     public void fetchAllMonitors(){
     List<Monitor> monitors = monitorRepository.findAll();
@@ -48,18 +56,26 @@
                                  res = "DOWN";
                              }
                              MonitoringResult result = new MonitoringResult(
-                                     (System.nanoTime() - start) / 1_000_000,response.statusCode(),res);
+                                     m.getId(),
+                                     (System.nanoTime() - start) / 1_000_000,
+                                     response.statusCode(),
+                                     res);
 
                             return result;
                          }
                 )
                 .thenAccept(
                         result -> {
-
+                            monitoringResultRepository.save(result);
                             System.out.println("Response time :" + result.getResponseTime());
                             System.out.println("Response : " + result.getResult());
                 })
-                .exceptionally(error ->{System.out.println(m.getUrl() + " " +error.getMessage());
+                .exceptionally(error ->{
+                    MonitoringResult failure = new MonitoringResult(m.getId(),
+                            (System.nanoTime() - start) / 1_000_000,
+                            0,
+                            "DOWN");
+                    monitoringResultRepository.save(failure);
                     return null;
 
                 });
