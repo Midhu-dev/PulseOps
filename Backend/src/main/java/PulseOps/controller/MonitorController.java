@@ -1,6 +1,8 @@
 package PulseOps.controller;
 
 import PulseOps.Monitor;
+import PulseOps.Monitoring.MonitoringResult;
+import PulseOps.dto.MonitoringHistoryDTO;
 import PulseOps.service.MonitorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -9,9 +11,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
-
+@RequestMapping("/api/monitors")
 public class MonitorController {
     private final MonitorService monitorService;
 
@@ -19,6 +21,18 @@ public class MonitorController {
 
         this.monitorService = monitorService;
     }
+    @GetMapping("/api/monitors")
+
+    public ResponseEntity<List<Monitor>> getAll(){
+
+        return ResponseEntity.ok(monitorService.display());
+    }
+
+    @GetMapping("/history")
+    public List<MonitoringHistoryDTO> getMonitoringHistory() {
+        return monitorService.getMonitoringHistory();
+    }
+
 
     @PostMapping("/api/monitors")
     public ResponseEntity<String> add(@Valid @RequestBody Monitor monitor){
@@ -27,12 +41,7 @@ public class MonitorController {
     }
 
 
-    @GetMapping("/api/monitors")
 
-    public ResponseEntity<List<Monitor>> getAll(){
-
-        return ResponseEntity.ok(monitorService.display());
-    }
 
     @PutMapping("/api/monitors/{id}")
     public ResponseEntity<String> change(@PathVariable Long id,
