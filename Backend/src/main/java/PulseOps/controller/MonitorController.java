@@ -21,7 +21,7 @@ public class MonitorController {
 
         this.monitorService = monitorService;
     }
-    @GetMapping("/api/monitors")
+    @GetMapping
 
     public ResponseEntity<List<Monitor>> getAll(){
 
@@ -34,7 +34,14 @@ public class MonitorController {
     }
 
 
-    @PostMapping("/api/monitors")
+    @GetMapping("/{id}/history")
+    public List<MonitoringHistoryDTO> getHistoryByMonitorId(
+            @PathVariable Long id) {
+        return monitorService.getHistoryByMonitorId(id);
+    }
+
+
+    @PostMapping
     public ResponseEntity<String> add(@Valid @RequestBody Monitor monitor){
         monitorService.insert(monitor);
         return ResponseEntity.status(HttpStatus.CREATED).body("Moniter created sucessfully");
@@ -43,14 +50,14 @@ public class MonitorController {
 
 
 
-    @PutMapping("/api/monitors/{id}")
+    @PutMapping("{id}")
     public ResponseEntity<String> change(@PathVariable Long id,
                          @Valid @RequestBody Monitor monitor){
         monitorService.update(id,monitor);
         return ResponseEntity.ok("Monitor updated");
     }
 
-    @DeleteMapping("/api/monitors/{id}")
+    @DeleteMapping("{id}")
     public ResponseEntity<String> remove(@PathVariable Long id){
         monitorService.del(id);
         return ResponseEntity.ok("Deleted");

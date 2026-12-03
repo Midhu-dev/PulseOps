@@ -64,6 +64,37 @@ public class MonitorService {
         updated.setUrl(changes.getUrl());
         monitorRepository.save(updated);
     }
+
+
+    public List<MonitoringHistoryDTO> getHistoryByMonitorId(Long id) {
+
+        List<MonitoringResult> results =
+                monitorResultRepo.findHistoryByMonitorId(id);
+
+        List<MonitoringHistoryDTO> history = new ArrayList<>();
+
+        for (MonitoringResult result : results) {
+
+            Monitor monitor = monitorRepository
+                    .findById(result.getMonitor_id())
+                    .get();
+
+            MonitoringHistoryDTO dto = new MonitoringHistoryDTO(
+                    monitor.getName(),
+                    monitor.getUrl(),
+                    result.getTimestamp(),
+                    result.getResult(),
+                    result.getResponseTime(),
+                    result.getStatusCode()
+            );
+
+            history.add(dto);
+        }
+
+        return history;
+    }
+
+
     public void del(Long id){
         Monitor updated = monitorRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(
@@ -72,4 +103,5 @@ public class MonitorService {
                 ));
         monitorRepository.deleteById(id);
     }
+
 }
