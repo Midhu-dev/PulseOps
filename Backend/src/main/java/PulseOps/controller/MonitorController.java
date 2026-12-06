@@ -47,9 +47,6 @@ public class MonitorController {
         return ResponseEntity.status(HttpStatus.CREATED).body("Moniter created sucessfully");
     }
 
-
-
-
     @PutMapping("{id}")
     public ResponseEntity<String> change(@PathVariable Long id,
                          @Valid @RequestBody Monitor monitor){
