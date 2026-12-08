@@ -1,6 +1,7 @@
 package PulseOps.controller;
 
 import PulseOps.Monitor;
+import PulseOps.Monitoring.MonitoringEventService;
 import PulseOps.Monitoring.MonitoringResult;
 import PulseOps.dto.MonitoringHistoryDTO;
 import PulseOps.service.MonitorService;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 @CrossOrigin(origins = "http://localhost:5173")
@@ -16,10 +18,12 @@ import java.util.List;
 @RequestMapping("/api/monitors")
 public class MonitorController {
     private final MonitorService monitorService;
+    private final MonitoringEventService eventService;
 
-    public MonitorController(MonitorService monitorService){
+    public MonitorController(MonitorService monitorService, MonitoringEventService eventService){
 
         this.monitorService = monitorService;
+        this.eventService = eventService;
     }
     @GetMapping
 
@@ -40,6 +44,11 @@ public class MonitorController {
         return monitorService.getHistoryByMonitorId(id);
     }
 
+    @GetMapping("/events")
+    public SseEmitter connect() {
+        return eventService.addEmitter();
+    }
+
 
     @PostMapping
     public ResponseEntity<String> add(@Valid @RequestBody Monitor monitor){
@@ -53,6 +62,7 @@ public class MonitorController {
         monitorService.update(id,monitor);
         return ResponseEntity.ok("Monitor updated");
     }
+
 
     @DeleteMapping("{id}")
     public ResponseEntity<String> remove(@PathVariable Long id){

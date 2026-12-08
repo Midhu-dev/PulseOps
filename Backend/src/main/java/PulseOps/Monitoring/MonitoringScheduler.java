@@ -1,6 +1,7 @@
     package PulseOps.Monitoring;
 
     import PulseOps.Monitor;
+    import PulseOps.dto.MonitoringHistoryDTO;
     import PulseOps.repository.MonitorRepository;
     import PulseOps.repository.MonitorResultRepo;
     import org.springframework.scheduling.annotation.Scheduled;
@@ -19,12 +20,14 @@
     private final HttpClient httpClient;
     private final MonitorRepository monitorRepository;
     private final MonitorResultRepo monitoringResultRepository;
+    private final MonitoringEventService eventService;
     public MonitoringScheduler(
             MonitorRepository monitorRepository,
-            MonitorResultRepo monitoringResultRepository){
+            MonitorResultRepo monitoringResultRepository, MonitoringEventService eventService){
 
     this.monitorRepository = monitorRepository;
-    this.httpClient = HttpClient.newBuilder()
+        this.eventService = eventService;
+        this.httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
     this.monitoringResultRepository = monitoringResultRepository;
@@ -64,21 +67,43 @@
                             return result;
                          }
                 )
-                .thenAccept(
-                        result -> {
-                            monitoringResultRepository.save(result);
-                            System.out.println("Response time :" + result.getResponseTime());
-                            System.out.println("Response : " + result.getResult());
-                })
-                .exceptionally(error ->{
-                    MonitoringResult failure = new MonitoringResult(m.getId(),
-                            (System.nanoTime() - start) / 1_000_000,
-                            0,
-                            "DOWN");
-                    monitoringResultRepository.save(failure);
-                    return null;
+                .thenAccept(result -> {
 
-                });
+                    MonitoringResult savedResult =
+                            monitoringResultRepository.save(result);
+
+                    MonitoringHistoryDTO dto = new MonitoringHistoryDTO(
+                            m.getName(),
+                            m.getUrl(),
+                            savedResult.getTimestamp(),
+                            savedResult.getResult(),
+                            savedResult.getResponseTime(),
+                            savedResult.getStatusCode()
+                    );
+
+                    eventService.broadcast(dto);
+                }).exceptionally(error -> {
+            MonitoringResult failure = new MonitoringResult(
+                    m.getId(),
+                    (System.nanoTime() - start) / 1_000_000,
+                    0,
+                    "DOWN"
+            );
+            MonitoringResult savedFailure =
+                    monitoringResultRepository.save(failure);
+
+            MonitoringHistoryDTO failuredto = new MonitoringHistoryDTO(
+                    m.getName(),
+                    m.getUrl(),
+                    savedFailure.getTimestamp(),
+                    savedFailure.getResult(),
+                    savedFailure.getResponseTime(),
+                    savedFailure.getStatusCode()
+            );
+            eventService.broadcast(failuredto);
+
+            return null;
+        });
 
     }
     }
