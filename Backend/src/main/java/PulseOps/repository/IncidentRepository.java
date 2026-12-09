@@ -1,6 +1,5 @@
 package PulseOps.repository;
 
-import PulseOps.Incident;
 import PulseOps.Monitor;
 import org.springframework.data.jpa.repository.JpaRepository;
 
