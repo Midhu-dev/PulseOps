@@ -28,8 +28,10 @@ function Dashboard() {
 
   const [monitors, setMonitors] = useState([]);
   const [history, setHistory] = useState([]);
-  const [selectedDate, setSelectedDate] = useState('');
-
+  const [selectedDate, setSelectedDate] = useState(''); 
+  const [currentlyDown, setCurrentlyDown] = useState([]);
+  
+  
   // =====================================
   // FETCH MONITORING HISTORY
   // =====================================
@@ -74,6 +76,29 @@ function Dashboard() {
     }
   };
 
+   // =====================================
+  // FETCH CURRENTLY DOWN WEBSITES
+  // =====================================
+
+
+  const fetchCurrentlyDown = async () => {
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/monitors/currently-down"
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch currently down websites");
+    }
+
+    const data = await response.json();
+    setCurrentlyDown(data);
+
+  } catch (error) {
+    console.error("Currently down fetch error:", error);
+  }
+};
+
   // =====================================
   // INITIAL DATA FETCH
   // =====================================
@@ -81,6 +106,7 @@ function Dashboard() {
   useEffect(() => {
     fetchHistory();
     fetchMonitors();
+    fetchCurrentlyDown()
   }, []);
 
   // =====================================
@@ -296,6 +322,41 @@ function Dashboard() {
     "#06b6d4"
   ];
 
+
+ useEffect(() => {
+  const source = new EventSource(
+    "http://localhost:8080/api/monitors/events"
+  );
+
+  source.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+
+    setHistory(prevHistory => [...prevHistory, data]);
+
+    setCurrentlyDown(prev => {
+      if (data.result === "DOWN") {
+        const existing = prev.filter(
+          item => item.url !== data.url
+        );
+
+        return [...existing, data];
+      }
+
+      if (data.result === "UP") {
+        return prev.filter(
+          item => item.url !== data.url
+        );
+      }
+
+      return prev;
+    });
+  };
+
+  return () => {
+    source.close();
+  };
+}, []);
+
   // =====================================
   // DASHBOARD UI
   // =====================================
@@ -330,6 +391,7 @@ function Dashboard() {
           onClick={() => {
             fetchHistory();
             fetchMonitors();
+            fetchCurrentlyDown();
           }}
         >
           <RefreshCw
@@ -763,8 +825,27 @@ function Dashboard() {
           </strong>
 
         </article>
+<article
+  className="panel"
+  onClick={() => navigate("/currently-down")}
+  style={{ cursor: "pointer" }}
+>
+  <div className="panel__heading">
+    <div>
+      <AlertTriangle size={20} />
+      <h2>Currently Down</h2>
+    </div>
 
-      </section>
+    <strong>{currentlyDown.length}</strong>
+  </div>
+
+  <p>
+    {currentlyDown.length === 0
+      ? "All websites are operational."
+      : `${currentlyDown.length} websites need attention. Click to view details.`}
+  </p>
+</article>
+      
 
       {/* =================================
           INDIVIDUAL WEBSITE DETAILS
@@ -862,11 +943,10 @@ function Dashboard() {
           </div>
 
         );
-
+      
       })}
-
+    </section>
     </main>
-  );
-}
-
+  )
+}    
 export default Dashboard;

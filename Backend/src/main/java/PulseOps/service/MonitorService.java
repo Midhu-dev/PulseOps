@@ -94,6 +94,37 @@ public class MonitorService {
         return history;
     }
 
+    public List<MonitoringHistoryDTO> getCurrentlyDown() {
+
+        List<MonitoringResult> results =
+                monitorResultRepo.findLatestResultForEachMonitor();
+
+        List<MonitoringHistoryDTO> downMonitors = new ArrayList<>();
+
+        for (MonitoringResult result : results) {
+
+            if (result.getResult().equals("DOWN")) {
+
+                Monitor monitor = monitorRepository
+                        .findById(result.getMonitor_id())
+                        .orElseThrow();
+
+                MonitoringHistoryDTO dto = new MonitoringHistoryDTO(
+                        monitor.getName(),
+                        monitor.getUrl(),
+                        result.getTimestamp(),
+                        result.getResult(),
+                        result.getResponseTime(),
+                        result.getStatusCode()
+                );
+
+                downMonitors.add(dto);
+            }
+        }
+
+        return downMonitors;
+    }       
+
 
     public void del(Long id){
         Monitor updated = monitorRepository.findById(id).orElseThrow(() ->

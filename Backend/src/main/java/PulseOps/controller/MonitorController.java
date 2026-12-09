@@ -49,6 +49,10 @@ public class MonitorController {
         return eventService.addEmitter();
     }
 
+    @GetMapping("/currently-down")
+    public List<MonitoringHistoryDTO> getCurrentlyDown() {
+        return monitorService.getCurrentlyDown();
+    }
 
     @PostMapping
     public ResponseEntity<String> add(@Valid @RequestBody Monitor monitor){
